@@ -165,6 +165,38 @@ def _meta(OP, param, case_i):
     return meta
 
 
+def _fom_vs_phase(fom_result):
+    """The `fom_vs_phase` struct: the best FOM found at each sampling phase, or
+    None when optimize_fom left no FOM_TRACKER to read it from.
+
+    optimize_fom builds FOM_TRACKER indexed [gffe, ctle, g_DC_HP, txffe, itick]
+    and exports it with its sample_range axis. Reduced here to the best FOM
+    found at each phase: the full 5-D array would bloat the .mat for no gain,
+    and best-per-phase is the question anyone actually asks of it -- how sharp
+    is the sampling optimum.
+    """
+    ft = getattr(fom_result, "FOM_TRACKER", None)
+    rng = getattr(fom_result, "sample_range", None)
+    if ft is None or rng is None:
+        return None
+    ft = np.asarray(ft, dtype=float)
+    rng = np.asarray(rng, dtype=float).ravel()
+    if ft.ndim != 5 or ft.shape[-1] != rng.size or rng.size < 2:
+        return None
+    flat = ft.reshape(-1, ft.shape[-1]).copy()
+    flat[flat == 0.0] = np.nan          # 0 marks a phase never evaluated
+    seen = ~np.all(np.isnan(flat), axis=0)  # 4p18p0's local search leaves phases unvisited
+    if not seen.any():
+        return None
+    best = np.full(flat.shape[1], np.nan)
+    best[seen] = np.nanmax(flat[:, seen], axis=0)
+    return {
+        "itick": rng,
+        "FOM_dB": best,
+        "selected_itick": float(getattr(fom_result, "itick", float("nan"))),
+    }
+
+
 # ── public entry ─────────────────────────────────────────────────────────────
 def export_case_mat(OP, param, chdata, fom_result, Noise_Struct, PDF, CDF,
                     COM_SNR_Struct, output_args, case_i):
@@ -359,27 +391,10 @@ def export_case_mat(OP, param, chdata, fom_result, Noise_Struct, PDF, CDF,
             tdr["Z_ref_ohm"] = 2.0 * float(zt[0])
         _add(d, "tdr", tdr)
 
-    # ── stage 4: FOM against sampling phase ─────────────────────────────────
-    # optimize_fom builds FOM_TRACKER indexed [gffe, ctle, g_DC_HP, txffe, itick]
-    # and exports it with its sample_range axis. Reduced here to the best FOM
-    # found at each phase: the full 5-D array would bloat the .mat for no gain,
-    # and best-per-phase is the question anyone actually asks of it -- how sharp
-    # is the sampling optimum.
-    ft = getattr(fom_result, "FOM_TRACKER", None)
-    rng = getattr(fom_result, "sample_range", None)
-    if ft is not None and rng is not None:
-        ft = np.asarray(ft, dtype=float)
-        rng = np.asarray(rng, dtype=float).ravel()
-        if ft.ndim == 5 and ft.shape[-1] == rng.size and rng.size > 1:
-            flat = ft.reshape(-1, ft.shape[-1]).copy()
-            flat[flat == 0.0] = np.nan          # 0 marks a phase never evaluated
-            if not np.all(np.isnan(flat)):
-                best = np.nanmax(flat, axis=0)
-                _add(d, "fom_vs_phase", {
-                    "itick": rng,
-                    "FOM_dB": best,
-                    "selected_itick": float(getattr(fom_result, "itick", float("nan"))),
-                })
+    # ── stage 4: FOM against sampling phase (see _fom_vs_phase) ─────────────
+    fvp = _fom_vs_phase(fom_result)
+    if fvp is not None:
+        _add(d, "fom_vs_phase", fvp)
 
     # ── stage 6: the individual noise terms ─────────────────────────────────
     # sigma_total_mV was the only noise scalar exported, which cannot say whether

@@ -427,9 +427,11 @@ def _fig_fom_vs_phase(outdir, fom_result, param):
         return
     flat = ft.reshape(-1, ft.shape[-1]).astype(float).copy()
     flat[flat == 0.0] = np.nan          # 0 marks a phase never evaluated
-    if np.all(np.isnan(flat)):
+    seen = ~np.all(np.isnan(flat), axis=0)  # 4p18p0's local search leaves phases unvisited
+    if not seen.any():
         return
-    best = np.nanmax(flat, axis=0)
+    best = np.full(flat.shape[1], np.nan)
+    best[seen] = np.nanmax(flat[:, seen], axis=0)
     ok = ~np.isnan(best)
     if int(ok.sum()) < 2:
         return

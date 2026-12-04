@@ -16,6 +16,23 @@ Two things this file is *not*:
   the engine emulates is in [`VERSION.json`](VERSION.json), and changing it is a
   change to what the engine *is*, not a routine entry here.
 
+## [Unreleased]
+
+### Fixed
+
+- **No more "RuntimeWarning: All-NaN slice encountered" when saving figures or
+  the `.mat` export under 4p18p0.** 4p18p0's local search leaves some sampling
+  phases unevaluated, and the FOM-against-phase reduction in `com_plots` and
+  `com_mat_export` warned on each such phase. The values were already right (an
+  unevaluated phase is NaN, and not plotted); only the warning goes. No COM
+  result changes. `tests/test_fom_vs_phase_unevaluated.py`.
+
+### Added
+
+- **Release publishing:** `.github/workflows/publish.yml` uploads a published
+  GitHub Release to PyPI by trusted publishing (1.3.0 went to PyPI this way on
+  2026-12-04).
+
 ## [1.3.0] - 2026-11-19
 
 **Results can change.** The default emulated Reference Code release moves from
