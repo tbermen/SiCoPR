@@ -111,10 +111,27 @@ For each release, update these together:
   `date-released`;
 - `VERSION.json` if the emulated Reference Code release changed.
 
-Then push the tag, wait for CI to pass on Windows and Linux, publish a GitHub
-Release from the tag, and upload to PyPI (the wheel holds `sicopr`,
-`com_mat_export` and `com_plots` only). Trusted publishing from a GitHub
-workflow is planned for the next release in place of a manual upload.
+Then push the tag, wait for CI to pass on Windows and Linux, and publish a
+GitHub Release from the tag. Publishing the Release starts
+`.github/workflows/publish.yml`, which uploads to PyPI by trusted publishing (no
+token). It builds from the tag and refuses to go on unless:
+
+- the tag names the version in `pyproject.toml`;
+- the wheel holds `sicopr`, `com_mat_export` and `com_plots` and nothing else;
+- `twine check --strict` passes.
+
+The upload then waits in the `pypi` environment for the maintainer's approval.
+A version uploaded to PyPI can never be replaced, so read the build job's log
+before approving. For a Release published before the workflow existed, run it
+by hand (Actions, Publish to PyPI, Run workflow) with the tag.
+
+One-time setup, by the maintainer:
+
+1. On PyPI, project `sicopr`, Publishing, add a GitHub trusted publisher: owner
+   `tbermen`, repository `SiCoPR`, workflow `publish.yml`, environment `pypi`.
+2. On GitHub, Settings, Environments, create `pypi` with the maintainer as
+   required reviewer.
+3. Delete the project's API token on PyPI.
 
 Prefer a tag over a commit SHA in anything written down: SHAs change if history
 is rewritten, and this repository's history has been rewritten once already, to

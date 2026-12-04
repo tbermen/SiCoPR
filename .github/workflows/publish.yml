@@ -1,0 +1,112 @@
+name: Publish to PyPI
+
+# Uploads the release a tag names to PyPI by trusted publishing (OIDC): there is
+# no token to leak, and PyPI accepts an upload only from this workflow, in this
+# repository, through the `pypi` environment. That environment requires the
+# maintainer's approval, so publishing a GitHub Release builds and checks the
+# files but uploads nothing until he approves the run.
+#
+# One-time setup, done by the maintainer (docs/MAINTAINING.md):
+#   PyPI, project sicopr, Publishing: add a GitHub trusted publisher with owner
+#   tbermen, repository SiCoPR, workflow publish.yml, environment pypi.
+#   GitHub, Settings, Environments: create `pypi` with himself as required
+#   reviewer. Then delete the project's API token on PyPI.
+
+on:
+  release:
+    types: [published]
+  # For a release published before this workflow existed (1.3.0), or a re-run.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to publish, e.g. v1.3.0'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and check the release files
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: The tag names the version in pyproject.toml
+        # A Release cut from the wrong tag, or a tag on a commit whose version was
+        # not bumped, would upload a version that can never be replaced.
+        id: version
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          version=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::tag $TAG does not name pyproject.toml's version $version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "publishing sicopr $version from $TAG"
+
+      - name: Build the wheel and the sdist
+        run: |
+          python -m pip install --upgrade pip
+          pip install build==1.6.1 twine==7.0.0     # the versions that built and uploaded 1.2.1
+          python -m build
+
+      - name: The wheel holds the engine modules and nothing else
+        # The wheel is what `pip install sicopr` gives: sicopr, com_mat_export and
+        # com_plots. The GUI, the tests and the reference files ship in the sdist
+        # and a checkout only. A packaging change that adds or drops a module must
+        # fail here, not on PyPI, where a version cannot be withdrawn and re-used.
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          python - <<'EOF'
+          import glob, os, sys, zipfile
+          version = os.environ['VERSION']
+          files = sorted(os.path.basename(p) for p in glob.glob('dist/*'))
+          want = ['sicopr-%s-py3-none-any.whl' % version, 'sicopr-%s.tar.gz' % version]
+          if files != sorted(want):
+              sys.exit('::error::dist/ holds %s, expected %s' % (files, sorted(want)))
+          names = zipfile.ZipFile('dist/' + want[0]).namelist()
+          top = sorted({n.split('/')[0] for n in names if '.dist-info/' not in n})
+          expected = ['com_mat_export.py', 'com_plots.py', 'sicopr.py']
+          if top != expected:
+              sys.exit('::error::the wheel holds %s, expected exactly %s' % (top, expected))
+          print('wheel holds exactly %s' % ', '.join(expected))
+          EOF
+
+      - name: twine check
+        run: twine check --strict dist/*
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    name: Upload to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/sicopr/${{ needs.build.outputs.version }}/
+    permissions:
+      id-token: write          # trusted publishing; this job never checks out the repository
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - uses: pypa/gh-action-pypi-publish@v1.12.4
