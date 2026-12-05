@@ -11,9 +11,9 @@ Code. It reads the same Excel configuration workbook and Touchstone `.s4p` files
 MATLAB tool and computes COM, VEO/VEC and the supporting equalization and noise analysis,
 without MATLAB. It emulates **`com_ieee8023_4p18p0`** (release 4.18.0, the current one) by default, and
 `4p17p0`, `4p16p0` or `4p15p0` with `--matlab-version`. Licence: BSD-3-Clause, the same as the Reference Code
-([`LICENSE`](LICENSE), provenance in [`NOTICE`](NOTICE)).
+([`LICENSE`](https://github.com/tbermen/SiCoPR/blob/master/LICENSE), provenance in [`NOTICE`](https://github.com/tbermen/SiCoPR/blob/master/NOTICE)).
 
-The full guide is [`docs/TUTORIAL.md`](docs/TUTORIAL.md): architecture, every feature,
+The full guide is [`docs/TUTORIAL.md`](https://github.com/tbermen/SiCoPR/blob/master/docs/TUTORIAL.md): architecture, every feature,
 the configuration keyword index, the study layer, the R reports and a COM primer.
 
 ## Install
@@ -52,7 +52,7 @@ Optional extras:
 
 ## Run the worked example
 
-[`examples/`](examples/) holds one configuration workbook and the results both engines in
+[`examples/`](https://github.com/tbermen/SiCoPR/tree/master/examples) holds one configuration workbook and the results both engines in
 this repository produced on it. The channel is an IEEE 802.3dj contribution, public but
 not redistributed here, so you download it yourself:
 
@@ -66,13 +66,13 @@ python examples/run_example.py --channels <where you unpacked the zip> --engine 
 ```
 
 The script checks each channel file against the SHA-256 listed in
-[`CHANNEL.md`](examples/akinwale_CR_22dB_VendorX/CHANNEL.md), runs the case without and
+[`CHANNEL.md`](https://github.com/tbermen/SiCoPR/blob/master/examples/akinwale_CR_22dB_VendorX/CHANNEL.md), runs the case without and
 with crosstalk, and compares COM, FOM, itick, ERL, VEC, VEO and ICN against the shipped
 values. Each SiCoPR run takes about a minute on one core. Success prints
 `all pinned values reproduced`; without crosstalk the case gives COM = 3.5070 dB, with
 its five aggressors 2.8959 dB. Leave out `--engine sicopr` to also run the Reference Code
 under GNU Octave, if `octave-cli` is on PATH.
-[`EXPECTED.md`](examples/akinwale_CR_22dB_VendorX/EXPECTED.md) has every number.
+[`EXPECTED.md`](https://github.com/tbermen/SiCoPR/blob/master/examples/akinwale_CR_22dB_VendorX/EXPECTED.md) has every number.
 
 ## Run your own case
 
@@ -87,19 +87,19 @@ each take any number of files.
 |---|---|
 | `--fext F ...` | far-end crosstalk aggressor files |
 | `--next N ...` | near-end crosstalk aggressor files |
-| `--matlab-version {4p15p0,4p16p0,4p17p0,4p18p0}` | which reference release to emulate; default `4p18p0` ([`docs/VERSIONS.md`](docs/VERSIONS.md)) |
+| `--matlab-version {4p15p0,4p16p0,4p17p0,4p18p0}` | which reference release to emulate; default `4p18p0` ([`docs/VERSIONS.md`](https://github.com/tbermen/SiCoPR/blob/master/docs/VERSIONS.md)) |
 | `--export-mat` | also write a per-case engineering `.mat` snapshot for the R dashboard (TUTORIAL §7.4). Changes no result |
 | `--eye-under-mlse` | compute the eye contour and timing bathtub for plotting even when MLSE is on. Diagnostic only; no reported value changes |
 | `--exit-on-fail` | exit with status 3 if any package case fails its COM threshold (for CI); without it a completed run exits 0, pass or fail |
 
 The configuration is an IEEE 802.3 COM workbook (sheet `COM_Settings`); start from a
 working-group reference workbook rather than building one. A local web editor that shows
-a workbook as a channel schematic is in [`gui/`](gui/README.md) (`python gui/app.py`).
+a workbook as a channel schematic is in [`gui/`](https://github.com/tbermen/SiCoPR/blob/master/gui/README.md) (`python gui/app.py`).
 It also runs a case and shows its results:
 
-![The GUI's Run tab after the worked example with its five aggressors: the inputs, the command line, and the console output ending in COM 2.8959 dB, FAIL against the 3 dB threshold](docs/images/gui_run.png)
+![The GUI's Run tab after the worked example with its five aggressors: the inputs, the command line, and the console output ending in COM 2.8959 dB, FAIL against the 3 dB threshold](https://raw.githubusercontent.com/tbermen/SiCoPR/master/docs/images/gui_run.png)
 
-![The GUI's Config tab: the example's workbook drawn as a channel schematic, with the Channel block's settings open on the right](docs/images/gui_config.png)
+![The GUI's Config tab: the example's workbook drawn as a channel schematic, with the Channel block's settings open on the right](https://raw.githubusercontent.com/tbermen/SiCoPR/master/docs/images/gui_config.png)
 
 **What it writes.** The console prints one block per package case:
 
@@ -184,8 +184,8 @@ section.
   aggressors were supplied, not that there is no crosstalk.
 - **ERL** (dB): effective return loss, a reflection metric computed from the TDR.
 
-TUTORIAL [chapter 6](docs/TUTORIAL.md#6-feature-reference) covers each feature and
-[chapter 7](docs/TUTORIAL.md#7-outputs) the outputs; [Appendix A](docs/TUTORIAL.md#appendix-a-com-concepts)
+TUTORIAL [chapter 6](https://github.com/tbermen/SiCoPR/blob/master/docs/TUTORIAL.md#6-feature-reference) covers each feature and
+[chapter 7](https://github.com/tbermen/SiCoPR/blob/master/docs/TUTORIAL.md#7-outputs) the outputs; [Appendix A](https://github.com/tbermen/SiCoPR/blob/master/docs/TUTORIAL.md#appendix-a-com-concepts)
 is a COM primer.
 
 ## The Reference Code under GNU Octave (optional)
@@ -198,7 +198,7 @@ SiCoPR field by field (`tools/octave_compare.py`), without a MATLAB licence. Spe
 BLAS thread (Octave 11.3, Windows): Octave took **1.8 to 1.9 times** SiCoPR's run time
 interpreted (102 s and 142 s against 55 s and 73 s, without and with crosstalk), and
 **1.3 to 1.5 times** with the optional compiled kernels built (70 s and 111 s). All
-three gave the same COM to within 1e-14 dB. See [`octave/README.md`](octave/README.md).
+three gave the same COM to within 1e-14 dB. See [`octave/README.md`](https://github.com/tbermen/SiCoPR/blob/master/octave/README.md).
 
 **Why a Python port, when Octave already runs the Reference Code for free?** The two do
 different jobs, and this repository ships both. Octave runs the Reference Code itself,
@@ -206,14 +206,14 @@ which makes it the right oracle: SiCoPR is verified against it. A Python port is
 where COM has to live inside other software: called from Python scripts, batch sweeps
 and CI, with every function traceable to the MATLAB lines it mirrors and testable on its
 own. The Octave route rests on work by members of the COM community, credited in
-[`NOTICE`](NOTICE) and below.
+[`NOTICE`](https://github.com/tbermen/SiCoPR/blob/master/NOTICE) and below.
 
 ## How do I know it's right?
 
 - **Function level.** All 151 value-bearing functions of the default release (163
   translated in all) are checked
   against the *executed* Reference Code (COM Octave), not against a reading of it.
-  [`docs/VERIFICATION.md`](docs/VERIFICATION.md) is the contract, and
+  [`docs/VERIFICATION.md`](https://github.com/tbermen/SiCoPR/blob/master/docs/VERIFICATION.md) is the contract, and
   `python com_functions/verification/report.py` answers "are there any opens?".
 - **Against MATLAB, 4p15p0.** 208 reference cases (26 IEEE 802.3dj CR/KR channels ×
   4 package configurations × with/without crosstalk), last re-run **2026-09-23**:
@@ -225,11 +225,11 @@ own. The Octave route rests on work by members of the COM community, credited in
 - **Against COM Octave, 4p17p0.** The same 208 cases, **2026-10-04**: COM
   within **5.2e-14 dB**, FOM 6.0e-12 dB, and itick, CTLE gain, Tx FFE and ERL identical on
   all 208. The COM Octave results ship in
-  [`benchmark/208_case_4p17p0/`](benchmark/208_case_4p17p0/README.md).
+  [`benchmark/208_case_4p17p0/`](https://github.com/tbermen/SiCoPR/blob/master/benchmark/208_case_4p17p0/README.md).
 - **Against COM Octave, 4p18p0**, the default. The same 208 cases,
   **2026-11-19**: COM within **5.2e-14 dB**, and itick, CTLE gain, Tx FFE and ERL
   identical on all 208
-  ([`benchmark/208_case_4p18p0/`](benchmark/208_case_4p18p0/README.md)).
+  ([`benchmark/208_case_4p18p0/`](https://github.com/tbermen/SiCoPR/blob/master/benchmark/208_case_4p18p0/README.md)).
 
 Those differences are double-precision arithmetic noise, not agreement to a tolerance.
 The correlation inputs are IEEE contributions and are not redistributed here, and MATLAB
@@ -239,11 +239,11 @@ the IEEE 802.3dj public area and the MATLAB reference results. What you can repr
 here is the worked example (above), against both SiCoPR's and COM Octave's results, any
 case of your own against the Reference Code under Octave (`tools/octave_compare.py`), and
 the whole 208-case set against its published COM Octave results:
-[`benchmark/208_case_4p15p0/`](benchmark/208_case_4p15p0/README.md) carries the
+[`benchmark/208_case_4p15p0/`](https://github.com/tbermen/SiCoPR/blob/master/benchmark/208_case_4p15p0/README.md) carries the
 configuration workbooks, the channel list with download URLs and checksums, and the
 COM Octave result for every case, with their provenance. Method, history
-and per-case detail: [`MATLAB_Correlation_Review.md`](MATLAB_Correlation_Review.md) and
-[`docs/FIX_SUMMARY.md`](docs/FIX_SUMMARY.md).
+and per-case detail: [`MATLAB_Correlation_Review.md`](https://github.com/tbermen/SiCoPR/blob/master/MATLAB_Correlation_Review.md) and
+[`docs/FIX_SUMMARY.md`](https://github.com/tbermen/SiCoPR/blob/master/docs/FIX_SUMMARY.md).
 
 One known engine-to-engine difference: `DER_DFE` and `DER_MLSE` can differ by up to about
 4.5% between any two engines, Octave and MATLAB included, because the reference reads the
@@ -258,22 +258,22 @@ executed under GNU Octave on the same inputs; the assembled engine was then chec
 by stage against Octave and case by case against the MATLAB reference results. Where the
 two languages differ in a way a reading would miss (`std`, `round`, `interp1`,
 `transpose` and others), the rule is recorded in
-[`com_functions/verification/builtins.md`](com_functions/verification/builtins.md).
-[`docs/VERIFICATION.md`](docs/VERIFICATION.md) describes the method.
+[`com_functions/verification/builtins.md`](https://github.com/tbermen/SiCoPR/blob/master/com_functions/verification/builtins.md).
+[`docs/VERIFICATION.md`](https://github.com/tbermen/SiCoPR/blob/master/docs/VERIFICATION.md) describes the method.
 
 ## Known limitations
 
 - **End-to-end coverage follows the corpora.** The correlation covers what the corpus
   configurations switch on; the shipped example alone runs Tx FFE, CTLE, DFE, Rx FFE
   (MMSE), MLSE and crosstalk. Features no corpus configuration enables are verified
-  function by function only; [`docs/FEATURE_STATUS.md`](docs/FEATURE_STATUS.md) is the
+  function by function only; [`docs/FEATURE_STATUS.md`](https://github.com/tbermen/SiCoPR/blob/master/docs/FEATURE_STATUS.md) is the
   feature inventory (a dated snapshot; its §D lists the candidates).
 - **Time-domain input (`TDMODE`)** is not fully wired; supply S-parameters.
 - **`FFE_OPT_METHOD = 'WIENER-HOPF'`** is intentionally non-functional: its helper is
   undefined in the MATLAB reference itself. Use `'MMSE'`.
 - **`N_qb ~= 0` with the Rx FFE off** stops the run, as it stops the MATLAB reference
   itself; SiCoPR names the cause. Set `N_qb = 0` when the Rx FFE is off
-  ([`docs/UPSTREAM_QUANTIZATION_WITHOUT_RXFFE.md`](docs/UPSTREAM_QUANTIZATION_WITHOUT_RXFFE.md)).
+  ([`docs/UPSTREAM_QUANTIZATION_WITHOUT_RXFFE.md`](https://github.com/tbermen/SiCoPR/blob/master/docs/UPSTREAM_QUANTIZATION_WITHOUT_RXFFE.md)).
 - **`FAST_NOISE_CONV`** is a speed approximation; the default exact path is recommended
   for reported results.
 - **GUI file pickers** from the MATLAB tool are not ported; pass files on the command line.
@@ -305,12 +305,12 @@ does not replace it.**
   4. Publish the correlation tables.
 
   The 4p15p0 to 4p16p0, 4p16p0 to 4p17p0 and 4p17p0 to 4p18p0 steps were done this way
-  ([`docs/VERSIONS.md`](docs/VERSIONS.md), [`docs/MATLAB_4p17p0_CHANGES.md`](docs/MATLAB_4p17p0_CHANGES.md),
-  [`docs/MATLAB_4p18p0_CHANGES.md`](docs/MATLAB_4p18p0_CHANGES.md)).
+  ([`docs/VERSIONS.md`](https://github.com/tbermen/SiCoPR/blob/master/docs/VERSIONS.md), [`docs/MATLAB_4p17p0_CHANGES.md`](https://github.com/tbermen/SiCoPR/blob/master/docs/MATLAB_4p17p0_CHANGES.md),
+  [`docs/MATLAB_4p18p0_CHANGES.md`](https://github.com/tbermen/SiCoPR/blob/master/docs/MATLAB_4p18p0_CHANGES.md)).
 - **Between releases the engine changes for two reasons only:**
   - a **port defect**, meaning SiCoPR disagrees with the release it emulates;
   - a **speed-up proven to change no result**, judged by `tools/equivalence_check.py`
-    ([`CONTRIBUTING.md`](CONTRIBUTING.md), *A change made for speed*).
+    ([`CONTRIBUTING.md`](https://github.com/tbermen/SiCoPR/blob/master/CONTRIBUTING.md), *A change made for speed*).
 - **A change to COM itself goes to the COM ad hoc and the Reference Code first.** That
   covers a new feature, a different method, or a correction to the Reference Code.
   SiCoPR re-correlates once the change is released. A defect found in the Reference
@@ -328,7 +328,7 @@ Defect reports are welcome as [GitHub issues](https://github.com/tbermen/SiCoPR/
 especially any case where SiCoPR disagrees with the Reference Code. **Pull requests are
 not accepted**: the maintainer makes every change, so every change goes through the same
 verification. Feature requests and proposed changes to the COM method belong with the
-COM ad hoc. [`CONTRIBUTING.md`](CONTRIBUTING.md) says what makes a report actionable,
+COM ad hoc. [`CONTRIBUTING.md`](https://github.com/tbermen/SiCoPR/blob/master/CONTRIBUTING.md) says what makes a report actionable,
 and records how the code is worked on: the verification rules and the detail of the
 test suite.
 
@@ -344,9 +344,9 @@ clone, tests that need the (unshipped) correlation data skip and say so.
 
 ## Licence, citation, acknowledgements
 
-BSD-3-Clause ([`LICENSE`](LICENSE)). The MATLAB reference this is ported from is
+BSD-3-Clause ([`LICENSE`](https://github.com/tbermen/SiCoPR/blob/master/LICENSE)). The MATLAB reference this is ported from is
 BSD-3-Clause, *Copyright 2025 802-COM Authors*; its sources are redistributed unmodified
-under `matlab/`, notices intact, and [`NOTICE`](NOTICE) records their versions and
+under `matlab/`, notices intact, and [`NOTICE`](https://github.com/tbermen/SiCoPR/blob/master/NOTICE) records their versions and
 checksums. The COM configuration workbooks carry the same licence in their
 `License Notice` sheet.
 
@@ -355,7 +355,7 @@ IEEE, the IEEE 802.3 working group or the 802-COM Authors; it is an independent 
 the published Reference Code. "IEEE 802.3" appears here only to identify the standard the
 reference implements.
 
-To cite the software, use [`CITATION.cff`](CITATION.cff); when the subject is the COM
+To cite the software, use [`CITATION.cff`](https://github.com/tbermen/SiCoPR/blob/master/CITATION.cff); when the subject is the COM
 method itself, cite IEEE 802.3 and the Reference Code. The method, the Reference Code and
 the configuration workbooks are the work of the IEEE 802.3 COM authors, to whom this port
 owes everything it computes.

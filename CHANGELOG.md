@@ -18,6 +18,10 @@ Two things this file is *not*:
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-04
+
+No result changes: the engine computes exactly what 1.3.0 did.
+
 ### Fixed
 
 - **No more "RuntimeWarning: All-NaN slice encountered" when saving figures or
@@ -26,12 +30,18 @@ Two things this file is *not*:
   `com_mat_export` warned on each such phase. The values were already right (an
   unevaluated phase is NaN, and not plotted); only the warning goes. No COM
   result changes. `tests/test_fom_vs_phase_unevaluated.py`.
+- **The README's screenshots and links work on PyPI.** They were relative
+  paths, which PyPI does not resolve, so the images were missing and every link
+  to a file in the repository led to a missing page; all are now absolute
+  GitHub links. The Run tab screenshot is retaken on 1.3.0.
 
 ### Added
 
 - **Release publishing:** `.github/workflows/publish.yml` uploads a published
   GitHub Release to PyPI by trusted publishing (1.3.0 went to PyPI this way on
-  2026-12-04).
+  2026-12-04). It uses `pypa/gh-action-pypi-publish` v1.14.3, which fixes two
+  advisories in earlier versions of that action (GHSA-5xjx-3w67-w9x9, a revoked
+  CA in the trust store Sigstore uses; GHSA-vxmw-7h4f-hqxh).
 
 ## [1.3.0] - 2026-11-19
 
