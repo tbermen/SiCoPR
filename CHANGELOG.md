@@ -18,6 +18,12 @@ Two things this file is *not*:
 
 ## [Unreleased]
 
+### Changed
+
+- **CI and publishing run on Node 24 actions** (`actions/checkout` v7,
+  `setup-python` v7, `upload-artifact` v7, `download-artifact` v8), clearing
+  GitHub's Node 20 deprecation warnings. Nothing a user installs changes.
+
 ## [1.3.1] - 2026-12-04
 
 No result changes: the engine computes exactly what 1.3.0 did.
