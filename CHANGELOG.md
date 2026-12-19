@@ -16,10 +16,19 @@ Two things this file is *not*:
   the engine emulates is in [`VERSION.json`](VERSION.json), and changing it is a
   change to what the engine *is*, not a routine entry here.
 
-## [Unreleased]
+## [1.3.2] - 2026-12-18
+
+No result changes: the engine computes exactly what 1.3.1 did. This release
+records that COM Octave, the reference SiCoPR is tested against, was revised,
+and that SiCoPR was re-tested against the revised reference.
 
 ### Changed
 
+- **SiCoPR re-tested against the revised COM Octave.** On the 208-case 4p18p0
+  corpus, the revised COM Octave reproduced its previous results on every result
+  field, and SiCoPR re-run on 2026-12-17 reproduced its own stored results on
+  every case. SiCoPR and COM Octave agree on COM to within 5.2e-14 dB on all 208
+  cases. `tests/run_all.ps1` passes.
 - **COM Octave runs the release's own `CDF_ev`.** The `lookup()` replacement
   was believed to be a large speed-up; on 4p18p0 it was not (three cases within
   1.5 s), and all 208 corpus cases re-run without it matched the earlier run on
