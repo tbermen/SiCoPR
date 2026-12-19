@@ -8,9 +8,7 @@ them, each found the hard way in the 2026-09 three-way study: `verLessThan` is
 called unguarded, the Touchstone reader depends on MATLAB `textscan` starting a
 new record at every line break, and `ifft` returns complex where MATLAB returns
 real for a conjugate-symmetric input, which poisons the MMSE solve inside a
-local subfunction that no path shim can reach. A fourth item is speed: the
-mainline `CDF_ev` does a `find` over an axis that grows every MLSE iteration,
-which under Octave costs 30 to 60 times the run time of the `lookup` form.
+local subfunction that no path shim can reach.
 
 Rich Mellitz's `Octave_compat` branch fixes all of this in its `src/` tree, but
 its `release/` folder is byte-identical to mainline, so nobody downloading a
@@ -18,12 +16,6 @@ release gets the fixes. This script carries them into the release files instead,
 as a small, named set of changes applied to `matlab/com_ieee8023_<ver>.m`:
 
   replaced functions (octave/patches/<name>.m, whole subfunction swapped)
-    CDF_ev                  lookup() when available; the speed fix. CORRECTED
-                            2026-09-22: lookup(x,v)+1 is NOT find(x>=v,1) --
-                            lookup returns the LAST i with x(i)<=v, so the +1
-                            answered one bin high on an exact grid hit and ran
-                            off the end above the axis. It disagreed with find
-                            on 32.35% of 27200 probes; the current form on none
     COM_CommandLine_Parse   OP.OCTAVE, detected or forced with 'Octave'
     read_Nport_touchstone   whole file tokenized and parsed with str2double;
                             Octave's textscan can stop part way through a
@@ -53,7 +45,10 @@ as a small, named set of changes applied to `matlab/com_ieee8023_<ver>.m`:
   line substitutions
     main                    verLessThan guarded by the Octave test
     MMSE                    Rn = real(Rn) after the ifft
-    MLSE_U1_c_178A          real() on the CDF_ev arguments
+    MLSE_U1_c_178A          real() on the CDF_ev arguments: Octave orders
+                            complex numbers by absolute value in >=, MATLAB
+                            by real part; the MLSE loop's argument is complex
+                            under Octave, so without it the read is wrong
     read_ParamConfigFile    .csv configs read by csvread4com
     MMSE_FOM, FFE           speed only: an elementwise test for isequal, and
                             each FFE tap added in place instead of through a
@@ -73,8 +68,13 @@ as a small, named set of changes applied to `matlab/com_ieee8023_<ver>.m`:
     run compiled when com_octave_accel.oct is present; each returns exactly
     what the interpreted code returns, and COM_OCTAVE_ACCEL=0 turns them off
 
-CDF_ev, COM_CommandLine_Parse and writecsv_transposed are the versions the
-three-way study ran on 208 cases against the MATLAB reference to 5e-14 dB. The
+COM_CommandLine_Parse and writecsv_transposed are the versions the
+three-way study ran on 208 cases against the MATLAB reference to 5e-14 dB.
+
+REMOVED 2026-12-18: the CDF_ev replacement (a lookup() form, believed to be
+the speed fix). On 4p18p0 the release's own CDF_ev ran three cases within
+1.5 s of the lookup form with every result field identical (CDF_ev runs
+about 20 times a case), so CDF_ev now runs exactly as released. The
 reader is ours, because the branch's still uses textscan; so is the
 floating-tap search, which is a speed rewrite of the release's own. Nothing here
 changes a number under MATLAB: each edit is a no-op there, which is what makes
@@ -142,7 +142,7 @@ VERSIONS = {
                'octave/com_ieee8023_4p18p0_octave_compat.m'),
 }
 
-REPLACED = ['CDF_ev', 'COM_CommandLine_Parse', 'read_Nport_touchstone',
+REPLACED = ['COM_CommandLine_Parse', 'read_Nport_touchstone',
             'writecsv_transposed', 'FOM_rxffe_floating_taps', 'H_interp',
             'OptFom_Calc_Noise_XC']
 
@@ -335,7 +335,7 @@ SUBSTITUTIONS = [
 ]
 
 # Regex substitutions for the two MLSE lines, whose whitespace is not worth
-# pinning: wrap the CDF_ev argument in real().
+# pinning: wrap the CDF_ev argument in real(). Octave orders complex numbers by absolute value in >=, MATLAB compares real parts only. Under Octave the MLSE loop's CDF_ev argument carries a tiny imaginary part, so PDF.x >= -val picks the wrong bar; real() gives MATLAB's comparison. Not a no-op: removing it on 2026-12-18 moved COM on woXtalk_T1_R18 by 1.4 dB.
 REGEX_SUBSTITUTIONS = [
     ('MLSE_U1_c_178A: real() on CDF_ev arguments',
      re.compile(r"CDF_ev\(\s*(A_s\s*\*\s*\(u_(?:j|trunc)[^,]*?\^\(1/2\))\s*,"),
@@ -463,8 +463,7 @@ def provenance(ver, src_rel, src_sha):
         '%%',
         '%% Changes from the release, each computing what the line it replaces',
         '%% computes, and each a no-op under MATLAB:',
-        '%%   to run     CDF_ev (lookup, not find on a growing axis),',
-        '%%             COM_CommandLine_Parse (OP.OCTAVE), read_Nport_touchstone',
+        '%%   to run     COM_CommandLine_Parse (OP.OCTAVE), read_Nport_touchstone',
         '%%             (the file read whole, no textscan), writecsv_transposed,',
         '%%             csvread4com (added); verLessThan guard; MMSE Rn=real(Rn);',
         '%%             MLSE real() on CDF_ev args; .csv config via csvread4com',

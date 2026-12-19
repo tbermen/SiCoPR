@@ -67,14 +67,19 @@ Every item was found by running the official release under Octave 11.3.
 |---|---|---|
 | `verLessThan('matlab', ...)` guarded by `exist('OCTAVE_VERSION','builtin')` | line edit in the main function | Octave resolves the first argument against installed packages and errors on every run |
 | `read_Nport_touchstone` replaced | `patches/` | Two defects in Octave's `textscan`, either of which is reason enough. It can **stop part way through a touchstone file, silently**, whether it reads a file handle or the file's text as a string; and it **does not parse to the nearest double** — on twelve values from a real channel its `%f` was one ulp out on nine, where `str2double` matched all twelve, so even a file it read in full came back with last-bit-wrong S-parameters (~1e-12 through the FD metrics, ~1e-14 on COM). On the 2026-09-15 corpus, 102 of 1650 files came back short and 36 of them below 67 GHz; a short THRU passes every check and puts COM tens of dB out. The replacement reads the file's text whole (`fileread`) and parses its tokens (`str2double`), with no `textscan` at all. That also retires the earlier blank-line problem (one NaN per blank line, 12 of 164 files losing their frequency axis), since blank lines are only whitespace between tokens |
+| `MLSE_U1_c_178A`: `real()` on the `CDF_ev` arguments | line edit | Octave orders complex numbers by absolute value in `>=`; MATLAB compares real parts only. Under Octave the MLSE loop's `CDF_ev` argument carries a tiny imaginary part, so without `real()` the read lands on the wrong bar. Removing it on 2026-12-18 moved COM on one case by 1.4 dB, so it stays |
 | `MMSE`: `Rn = real(Rn)` after the `ifft` | line edit | Octave `ifft` always returns complex; MATLAB returns real for a conjugate-symmetric input. The complex residue reaches the Toeplitz solve, every FOM candidate is rejected, and the equalizer search finds no solution. `MMSE` is a local subfunction, so no path shim can reach it: this is the item that forced the patch into the file |
-| `CDF_ev` replaced | `patches/` | the mainline does `find` over an axis that grows every MLSE iteration; the `lookup` form is what keeps an Octave run at minutes rather than hours. **This is the whole performance story**: the release file under Octave was measured 30 to 60 times slower than the branch, and this one function is why |
-| `MLSE_U1_c_178A`: `real()` on the `CDF_ev` arguments | line edit | as the branch has it; a no-op once `MMSE` is real |
+| `force`: `C = VV'\FV'` through `mldivide_matlab` | line edit + `patches/mldivide_matlab.m` | on an exactly singular `VV`, Octave's backslash returns a finite minimum-norm answer where MATLAB returns Inf; the shim returns what MATLAB returns |
+| `H_interp` replaced | `patches/` | `interp1(...,'pchip')` given `'extrap'`: MATLAB extrapolates for pchip, Octave returns NA without the flag, and out-of-band points propagated NA into `H_new`. No-op inside the range |
+| `OptFom_Calc_Noise_XC` replaced | `patches/` | `ifft(X,n,'symmetric')` written out (pad to n, keep the first n/2+1 entries, mirror by conjugate symmetry); Octave has no `'symmetric'` flag |
+| `erfcinv` added | `patches/erfcinv.m` | shadows Octave's, which is about 1.1e-9 relative out in the tail where COM works (specBER 1e-5 to 1e-9); MATLAB's is about 1e-15. Newton on `erfc` from `erfinv(1-y)`; bit-identical to `scipy.special.erfcinv` on every value tested |
 | `COM_CommandLine_Parse` replaced | `patches/` | sets `OP.OCTAVE`, detected automatically here (the branch requires an `'Octave'` keyword, which still works) |
 | `read_ParamConfigFile`: `.csv` via `csvread4com` | line edit + `patches/csvread4com.m` | no `xlsread` under Octave |
 | `writecsv_transposed` replaced | `patches/` | Octave has no `writecell` |
 
-The `CDF_ev`, `COM_CommandLine_Parse` and `writecsv_transposed` bodies are the
+**`CDF_ev` runs as released.** Until 2026-12-18 it was replaced by a `lookup()` form believed to be a large speed-up. Measured on 4p18p0, the release's own `CDF_ev` ran three cases within 1.5 s of the `lookup` form with every result field identical: `CDF_ev` runs about 20 times a case. The replacement was removed.
+
+The `COM_CommandLine_Parse` and `writecsv_transposed` bodies are the
 versions that were run on 208 cases against the MATLAB reference to 5e-14 dB,
 taken from the `src/` tree of an `Octave_compat` branch of the COM Reference
 Code. The touchstone reader is this project's own; the branch's version, with a

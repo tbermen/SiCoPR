@@ -20,6 +20,13 @@ Two things this file is *not*:
 
 ### Changed
 
+- **COM Octave runs the release's own `CDF_ev`.** The `lookup()` replacement
+  was believed to be a large speed-up; on 4p18p0 it was not (three cases within
+  1.5 s), and all 208 corpus cases re-run without it matched the earlier run on
+  every result field. The `real()` wrap on `MLSE_U1_c_178A`'s `CDF_ev` arguments
+  stays, and its reason is now documented: Octave orders complex numbers by
+  absolute value in `>=`, MATLAB by real part. `octave/README.md` now lists every
+  change the generator makes. No SiCoPR result changes.
 - **CI and publishing run on Node 24 actions** (`actions/checkout` v7,
   `setup-python` v7, `upload-artifact` v7, `download-artifact` v8), clearing
   GitHub's Node 20 deprecation warnings. Nothing a user installs changes.

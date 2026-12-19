@@ -1038,7 +1038,7 @@ Per case, one BLAS thread each, against this port on the same machine (Octave 11
 
 | | Octave / SiCoPR |
 |---|---|
-| the stock release file under Octave | ~30x slower again (its `CDF_ev` does `find` on a growing axis) |
+| the stock release file under Octave | does not run; `octave/README.md` lists what stops it |
 | these files, interpreted | 1.8x to 1.9x (1.8x) |
 | these files, with the compiled build | 1.3x to 1.5x (0.87x to 1.04x) |
 

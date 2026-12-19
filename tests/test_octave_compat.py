@@ -86,7 +86,7 @@ for ver, (src_rel, dst_rel) in FILES.items():
     # problems. str2double replaced sscanf there on 2026-09-18, for speed; the
     # isequal and circshift markers are the two other speed substitutions. The
     # com_octave_accel calls are the three sites the optional kernels take over.
-    markers = ["Rn=real(Rn)", "lookup(PDF.x", "OCTAVE_VERSION", "csvread4com(paramFile)",
+    markers = ["Rn=real(Rn)", "OCTAVE_VERSION", "csvread4com(paramFile)",
                "raw = str2double(tokens)", "any(b ~= blim)", "any(w ~= wlim)",
                "V0(s_V+1:n_V)=Vt(1:n_V-s_V)*C(i)+V0(s_V+1:n_V)", "pdf_y = conv2(pdf_y, q)",
                "q(bp) = prob", "com_octave_accel('pdf_build'",
@@ -110,6 +110,22 @@ for ver, (src_rel, dst_rel) in FILES.items():
         markers += ["R = Hs'*Hs+RnnS(cols,cols)", "fom_num/sigma_e",
                     "com_octave_accel('floating_fom'"]
     missing = [m for m in markers if m not in dst]
+    # The DER read runs as released (2026-12-18): CDF_ev is the release's text,
+    # and every line that calls it is too, except the two MLSE lines whose
+    # argument is wrapped in real() (Octave orders complex numbers by absolute
+    # value in >=, MATLAB by real part). Until then CDF_ev was a lookup()
+    # replacement, which was not needed.
+    _src_l = src.replace('\r\n', '\n').split('\n')
+    _dst_l = dst.replace('\r\n', '\n').split('\n')
+    _cdf_rel = [l for l in _src_l if 'CDF_ev(' in l and not l.strip().startswith('%')]
+    _cdf_dst = [l for l in _dst_l if 'CDF_ev(' in l and not l.strip().startswith('%')]
+    _cdf_rel = [_gen.REGEX_SUBSTITUTIONS[0][1].sub(_gen.REGEX_SUBSTITUTIONS[0][2], l) for l in _cdf_rel]
+    _i = _src_l.index('function [CDF_ev] = CDF_ev(val,PDF,CDF)')
+    _j = _dst_l.index('function [CDF_ev] = CDF_ev(val,PDF,CDF)')
+    _body = lambda L, k: [x for x in L[k + 1:k + 40] if x.strip() and not x.strip().startswith('%')][:2]
+    check("%s_compat_file_reads_DER_as_released" % ver,
+          _cdf_rel == _cdf_dst and _body(_src_l, _i) == _body(_dst_l, _j),
+          "%s: CDF_ev or a line calling it differs from the release" % dst_rel)
     check("%s_compat_file_carries_every_named_change" % ver, not missing,
           "%s lacks: %s" % (dst_rel, missing))
     # Derived from the generator's ADDED list, not hardcoded. This said "plus
